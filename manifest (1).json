@@ -1,0 +1,11 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "pushpakitchen.netlify",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "pushpakitchen.netlify",
+  "start_url": "/",
+  "theme_color": "#ffffff"
+}

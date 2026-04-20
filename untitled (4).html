@@ -1,0 +1,351 @@
+
+<html lang="mr">          
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LR4YHRZBCZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-LR4YHRZBCZ');
+</script>          
+<meta charset="UTF-8">          
+<meta name="viewport" content="width=device-width, initial-scale=1.0">          
+<title>स्वादिष्ट फराळ घर</title>          
+          
+<style>          
+body { margin:0; font-family:Arial; background: linear-gradient(135deg,#f6d365,#fda085);}          
+h1 { text-align:center; color:white; padding:15px;}          
+.container { max-width:900px; margin:auto; padding:10px;}          
+.card { background:white; margin:15px 0; padding:15px; border-radius:12px;}          
+.options { display:flex; justify-content:space-between; flex-wrap:wrap;}          
+.box { width:30%; background:#fff; border:2px solid #ddd; border-radius:10px; padding:10px; text-align:center; margin-top:10px;}          
+select { margin-top:8px; padding:5px;}          
+.cart,.notes { background:white; margin-top:20px; padding:15px; border-radius:12px;}          
+.total { font-size:20px; color:green;}          
+.order-btn { width:100%; background:#25D366; color:white; padding:12px; margin-top:10px; border-radius:20px;}          
+.clear-btn { width:100%; background:red; color:white; padding:10px; margin-top:10px; border-radius:20px;}          
+.invoice-btn { width:100%; background:#2980b9; color:white; padding:10px; margin-top:10px; border-radius:20px;}          
+.note { text-align:center; margin-top:10px; font-weight:bold;}          
+          
+.notification {          
+  position: fixed;          
+  top: 50%;          
+  left: 50%;          
+  transform: translate(-50%, -50%);          
+  background: #2ecc71;          
+  color: white;          
+  padding: 25px 30px;          
+  border-radius: 15px;          
+  display: none;          
+  font-size: 18px;          
+  text-align: center;          
+}          
+</style>          
+<link rel="manifest" href="manifest.json">
+</head>          
+          
+<body>          
+          
+<h1>🍽️ स्वादिष्ट फराळ घर</h1>          
+          
+<div class="container" id="menu"></div>          
+          
+<div class="container notes">          
+  <div class="note">          
+    📌 पदार्थ ऑर्डरप्रमाणे बनवून मिळतील.           
+    अधिक पुरणपोळी ची ऑर्डर देण्यासाठी खाली दिलेल्या फोन नंबर वर संपर्क साधा...          
+  </div>          
+  <div class="note">💳 ऑनलाईन पेमेंट साठी GPay आणि Phone Pay स्वीकारण्यात येईल.</div>          
+  <div class="note">📞 Contact Number: 9892779802</div>          
+</div>          
+          
+<div class="container cart">          
+  <h2>🛒 Cart</h2>          
+  <div id="cartItems"></div>          
+  <div class="total" id="total"></div>          
+          
+  <button class="order-btn" onclick="orderNow()">WhatsApp Order</button>          
+  <button class="invoice-btn" onclick="downloadInvoice()">Download Invoice</button>          
+  <button class="clear-btn" onclick="clearCart()">Clear Cart</button>          
+</div>          
+          
+<div id="notification" class="notification">          
+  धन्यवाद!<br>          
+  तुमची ऑर्डर यशस्वीरित्या नोंदवली गेली आहे.          
+</div>          
+          
+<script>          
+let products = [          
+  {name:"चकली", options:[{label:"1 kg",price:600},{label:"500 g",price:300},{label:"250 g",price:150}]},          
+  {name:"खारी शंकरपाळी", options:[{label:"1 kg",price:450},{label:"500 g",price:225},{label:"250 g",price:115}]},          
+  {name:"गोड शंकरपाळी", options:[{label:"1 kg",price:500},{label:"500 g",price:250},{label:"250 g",price:125}]},          
+  {name:"चिवडा", options:[{label:"1 kg",price:450},{label:"500 g",price:225},{label:"250 g",price:115}]},          
+  {name:"पुरणपोळी", options:[{label:"1 नग",price:35}]}          
+];          
+          
+let cart=[];          
+          
+function renderMenu(){          
+  let menu=document.getElementById("menu");          
+  menu.innerHTML="";          
+          
+  products.forEach((p,i)=>{          
+    let boxes="";          
+          
+    p.options.forEach((opt,j)=>{          
+      let qtyOptions=`<option value="">Qty</option>`;          
+          
+      if(p.name==="पुरणपोळी"){          
+        for(let k=1;k<=15;k++) qtyOptions+=`<option>${k}</option>`;          
+      } else {          
+        for(let k=1;k<=5;k++) qtyOptions+=`<option>${k}</option>`;          
+      }          
+          
+      boxes+=`          
+      <div class="box">          
+        <b>${opt.label}</b><br>₹${opt.price}<br>          
+        <select onchange="autoAdd(${i},${j},this)">          
+          ${qtyOptions}          
+        </select>          
+      </div>`;          
+    });          
+          
+    menu.innerHTML+=`          
+    <div class="card">          
+      <h3>${p.name}</h3>          
+      <div class="options">${boxes}</div>          
+    </div>`;          
+  });          
+}          
+          
+function autoAdd(i,j,el){          
+  let qty = el.value;          
+  if(!qty) return;          
+          
+  let p=products[i],opt=p.options[j];          
+          
+  let existing = cart.find(item =>          
+    item.name===p.name && item.option===opt.label          
+  );          
+          
+  if(existing){          
+    existing.qty += parseInt(qty);          
+  } else {          
+    cart.push({          
+      name:p.name,          
+      option:opt.label,          
+      price:opt.price,          
+      qty:parseInt(qty)          
+    });          
+  }          
+          
+  el.value="";          
+  updateCart();          
+}          
+          
+function removeItem(index){          
+  cart.splice(index,1);          
+  updateCart();          
+}          
+          
+function clearCart(){          
+  cart=[];          
+  updateCart();          
+}          
+          
+function updateCart(){          
+  let c=document.getElementById("cartItems"),          
+      t=document.getElementById("total");          
+          
+  c.innerHTML="";          
+  let total=0;          
+          
+  cart.forEach((item,index)=>{          
+    let it=item.price*item.qty;          
+    total+=it;          
+          
+    c.innerHTML+=`          
+    <p>          
+      ${item.name} (${item.option}) x ${item.qty} = ₹${it}          
+      <button onclick="removeItem(${index})">❌</button>          
+    </p>`;          
+  });          
+          
+  t.innerHTML="Total: ₹"+total;          
+}          
+          
+function orderNow(){          
+          
+  let msg="नमस्कार! मला ऑर्डर द्यायची आहे";          
+          
+  if(cart.length>0){          
+    msg="%0Aनमस्कार! मला ऑर्डर द्यायची आहे:%0A";          
+    let total=0;          
+          
+    cart.forEach(item=>{          
+      let t=item.price*item.qty;          
+      total+=t;          
+      msg+=`${item.name} (${item.option}) x ${item.qty} = ₹${t}%0A`;          
+    });          
+          
+    msg+="--------------------%0A";          
+    msg+="Total: ₹"+total;          
+          
+    let orderData = {          
+      items: cart,          
+      total: total,          
+      createdAt: new Date().toISOString(),          
+      status: "Pending"          
+    };          
+          
+    if(window.saveOrderToFirebase){          
+      saveOrderToFirebase(orderData);          
+    }          
+  }          
+          
+  let n=document.getElementById("notification");          
+  n.style.display="block";          
+          
+  setTimeout(()=>{          
+    window.open("https://wa.me/919892779802?text="+msg);          
+    n.style.display="none";          
+  },2000);          
+}          
+          
+function downloadInvoice(){          
+  if(cart.length===0){          
+    alert("Cart रिकामा आहे!");          
+    return;          
+  }          
+          
+  let now = new Date();          
+  let date = now.toLocaleDateString("en-IN");          
+  let time = now.toLocaleTimeString("en-IN", { hour: '2-digit', minute: '2-digit', hour12: true });          
+          
+  let invoiceHTML = `          
+  <html>          
+  <head>          
+    <title>Invoice</title>          
+    <style>          
+      body { font-family: Arial; padding:20px; }          
+      h2 { text-align:center; }          
+      table { width:100%; border-collapse: collapse; margin-top:20px;}          
+      th, td { border:1px solid black; padding:8px; text-align:center;}          
+    </style>          
+  </head>          
+  <body>          
+          
+  <h2>स्वादिष्ट फराळ घर</h2>          
+  <p style="text-align:center;">Contact: 9892779802</p>          
+  <p style="text-align:center;">Date: ${date}</p>          
+  <p style="text-align:center;">Time: ${time}</p>          
+          
+  <table>          
+    <tr>          
+      <th>Sr No.</th>          
+      <th>पदार्थाचे नाव</th>          
+      <th>Quantity</th>          
+      <th>किंमत</th>          
+    </tr>          
+  `;          
+          
+  let total = 0;          
+  let sr = 1;          
+          
+  cart.forEach(item=>{          
+    let itemTotal = item.price * item.qty;          
+    total += itemTotal;          
+          
+    invoiceHTML += `          
+      <tr>          
+        <td>${sr}</td>          
+        <td>${item.name}</td>          
+        <td>${item.option} x ${item.qty}</td>          
+        <td>₹ ${itemTotal}</td>          
+      </tr>          
+    `;          
+    sr++;          
+  });          
+          
+  invoiceHTML += `          
+    <tr>          
+      <td colspan="3"><b>एकूण</b></td>          
+      <td><b>₹ ${total}</b></td>          
+    </tr>          
+  </table>          
+  </body>          
+  </html>          
+  `;          
+          
+  let win = window.open("", "", "width=800,height=600");          
+  win.document.write(invoiceHTML);          
+  win.document.close();          
+  win.print();          
+}          
+          
+renderMenu();          
+</script>          
+</body>      
+<script>
+let cart = [];
+
+function addToCart(name, price) {
+  cart.push({ name, price });
+  updateCart();
+}
+
+function updateCart() {
+  let cartBox = document.querySelector("## 🛒 Cart");
+  let total = 0;
+  let html = "";
+
+  cart.forEach((item, index) => {
+    total += item.price;
+    html += `${item.name} - ₹${item.price} <br>`;
+  });
+
+  html += "<hr><b>Total: ₹" + total + "</b>";
+  document.getElementById("cartItems").innerHTML = html;
+}
+
+function clearCart() {
+  cart = [];
+  document.getElementById("cartItems").innerHTML = "";
+}
+
+function whatsappOrder() {
+  let msg = "नमस्कार! मला खालील ऑर्डर करायची आहे:\n";
+  let total = 0;
+
+  cart.forEach(item => {
+    msg += `${item.name} - ₹${item.price}\n`;
+    total += item.price;
+  });
+
+  msg += `Total: ₹${total}`;
+
+  window.open("https://wa.me/919892779802?text=" + encodeURIComponent(msg));
+}
+
+function downloadInvoice() {
+  let text = "Invoice\n\n";
+  let total = 0;
+
+  cart.forEach(item => {
+    text += `${item.name} - ₹${item.price}\n`;
+    total += item.price;
+  });
+
+  text += `\nTotal: ₹${total}`;
+
+  let blob = new Blob([text], { type: "text/plain" });
+  let link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "invoice.txt";
+  link.click();
+}
+</script>    
+</html>
+      
